@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "An anime saved to a user's personal watchlist.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "animeId": {
+          "type": "integer",
+          "description": "AniList media identifier."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the anime."
+        },
+        "coverUrl": {
+          "type": "string",
+          "description": "Poster cover image URL."
+        },
+        "bannerUrl": {
+          "type": "string",
+          "description": "Wide banner image URL."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Average score out of 100."
+        },
+        "totalEpisodes": {
+          "type": "integer",
+          "description": "Total episode count."
+        },
+        "year": {
+          "type": "integer",
+          "description": "Release year."
+        },
+        "genres": {
+          "type": "array",
+          "description": "Up to 10 genre tags."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when added (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "animeId",
+        "title",
+        "coverUrl",
+        "bannerUrl",
+        "score",
+        "totalEpisodes",
+        "year",
+        "genres",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WatchProgress": {
+      "title": "WatchProgress",
+      "description": "User playback progress and watched episode history for an anime series.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "animeId": {
+          "type": "integer",
+          "description": "AniList media identifier."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the anime."
+        },
+        "coverUrl": {
+          "type": "string",
+          "description": "Poster cover image URL."
+        },
+        "episodeNumber": {
+          "type": "integer",
+          "description": "Most recently watched episode number."
+        },
+        "totalEpisodes": {
+          "type": "integer",
+          "description": "Total episode count."
+        },
+        "positionMs": {
+          "type": "integer",
+          "description": "Current playback position in milliseconds."
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Total episode duration in milliseconds."
+        },
+        "watchedEpisodes": {
+          "type": "array",
+          "description": "List of episode numbers started or watched."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when first created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "animeId",
+        "title",
+        "coverUrl",
+        "episodeNumber",
+        "totalEpisodes",
+        "positionMs",
+        "durationMs",
+        "watchedEpisodes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/watchlist/{animeDocId}": {
+      "schema": {
+        "$ref": "#/entities/WatchlistItem"
+      },
+      "description": "User-scoped watchlist items keyed by animeId."
+    },
+    "/users/{userId}/watchProgress/{animeDocId}": {
+      "schema": {
+        "$ref": "#/entities/WatchProgress"
+      },
+      "description": "User-scoped continue watching and episode progress keyed by animeId."
+    }
+  }
+}

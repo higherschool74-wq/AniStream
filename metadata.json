@@ -1,0 +1,6 @@
+{
+  "name": "AniStream",
+  "description": "Sleek dark-themed anime streaming and discovery app with curated carousels, genre search, episode playback, watchlist, and synced watch progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

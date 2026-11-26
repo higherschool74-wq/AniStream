@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidWatchlistItem(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.animeId is int && data.animeId > 0 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.coverUrl is string && data.coverUrl.size() <= 600 &&
+             data.bannerUrl is string && data.bannerUrl.size() <= 600 &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             data.totalEpisodes is int && data.totalEpisodes >= 0 && data.totalEpisodes <= 5000 &&
+             data.year is int && data.year >= 0 && data.year <= 2100 &&
+             data.genres is list && data.genres.size() <= 10 &&
+             (data.genres.size() == 0 || (data.genres[0] is string && data.genres[0].size() <= 60)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWatchProgress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.animeId is int && data.animeId > 0 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.coverUrl is string && data.coverUrl.size() <= 600 &&
+             data.episodeNumber is int && data.episodeNumber >= 1 && data.episodeNumber <= 5000 &&
+             data.totalEpisodes is int && data.totalEpisodes >= 0 && data.totalEpisodes <= 5000 &&
+             data.positionMs is int && data.positionMs >= 0 && data.positionMs <= 86400000 &&
+             data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+             data.watchedEpisodes is list && data.watchedEpisodes.size() <= 500 &&
+             (data.watchedEpisodes.size() == 0 || data.watchedEpisodes[0] is int) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/watchlist/{animeDocId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(animeDocId);
+      allow create: if isOwner(userId) &&
+                       isValidId(animeDocId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'animeId', 'title', 'coverUrl', 'bannerUrl', 'score', 'totalEpisodes', 'year', 'genres', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'animeId', 'title', 'coverUrl', 'bannerUrl', 'score', 'totalEpisodes', 'year', 'genres', 'createdAt', 'updatedAt']) &&
+                       isValidWatchlistItem(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(animeDocId) &&
+                       isValidWatchlistItem(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().animeId == existing().animeId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'coverUrl', 'bannerUrl', 'score', 'totalEpisodes', 'year', 'genres', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(animeDocId);
+    }
+
+    match /users/{userId}/watchProgress/{animeDocId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(animeDocId);
+      allow create: if isOwner(userId) &&
+                       isValidId(animeDocId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'animeId', 'title', 'coverUrl', 'episodeNumber', 'totalEpisodes', 'positionMs', 'durationMs', 'watchedEpisodes', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'animeId', 'title', 'coverUrl', 'episodeNumber', 'totalEpisodes', 'positionMs', 'durationMs', 'watchedEpisodes', 'createdAt', 'updatedAt']) &&
+                       isValidWatchProgress(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(animeDocId) &&
+                       isValidWatchProgress(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().animeId == existing().animeId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'coverUrl', 'episodeNumber', 'totalEpisodes', 'positionMs', 'durationMs', 'watchedEpisodes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(animeDocId);
+    }
+  }
+}
